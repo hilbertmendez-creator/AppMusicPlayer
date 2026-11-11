@@ -2,6 +2,7 @@ package com.mimusica.app.ui.karaoke
 
 import android.app.Activity
 import android.os.SystemClock
+import android.provider.Settings
 import androidx.compose.animation.core.LinearEasing
 import androidx.compose.animation.core.tween
 import androidx.compose.runtime.getValue
@@ -30,6 +31,7 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalView
 import androidx.core.view.WindowCompat
 import androidx.compose.ui.Alignment
@@ -155,12 +157,17 @@ private fun PlainLyrics(text: String, textScale: Float, progress: Float) {
     var lastTouchMs by remember { mutableStateOf<Long?>(null) }
     // The words drift down with the song (position / duration). Any touch on them parks the auto-scroll for a
     // few seconds so a reader who scrolled ahead or back is not yanked away.
+    val resolver = LocalContext.current.contentResolver
     LaunchedEffect(progress) {
         if (shouldAutoScroll(SystemClock.elapsedRealtime(), lastTouchMs)) {
-            scroll.animateScrollTo(
-                plainScrollOffset(progress, scroll.maxValue),
-                tween(durationMillis = 250, easing = LinearEasing),
-            )
+            val target = plainScrollOffset(progress, scroll.maxValue)
+            // "Remove animations": follow the song with a plain jump instead of a glide.
+            val scale = Settings.Global.getFloat(resolver, Settings.Global.ANIMATOR_DURATION_SCALE, 1f)
+            if (animationsEnabled(scale)) {
+                scroll.animateScrollTo(target, tween(durationMillis = 250, easing = LinearEasing))
+            } else {
+                scroll.scrollTo(target)
+            }
         }
     }
     Column(modifier = Modifier.fillMaxSize(), verticalArrangement = Arrangement.spacedBy(12.dp)) {

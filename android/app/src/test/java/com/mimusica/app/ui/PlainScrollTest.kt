@@ -1,6 +1,7 @@
 package com.mimusica.app.ui
 
 import com.mimusica.app.ui.karaoke.AUTO_SCROLL_PAUSE_MS
+import com.mimusica.app.ui.karaoke.animationsEnabled
 import com.mimusica.app.ui.karaoke.plainScrollOffset
 import com.mimusica.app.ui.karaoke.playbackFraction
 import com.mimusica.app.ui.karaoke.shouldAutoScroll
@@ -49,5 +50,16 @@ class PlainScrollTest {
     @Test
     fun `auto scroll runs when the user never touched the lyrics`() {
         assertTrue(shouldAutoScroll(nowMs = 1_000, lastTouchMs = null))
+    }
+
+    @Test
+    fun `animations run at any positive system animator scale`() {
+        assertTrue(animationsEnabled(1f))
+        assertTrue(animationsEnabled(0.5f))
+    }
+
+    @Test
+    fun `remove animations in system settings means a scale of zero`() {
+        assertFalse(animationsEnabled(0f))
     }
 }

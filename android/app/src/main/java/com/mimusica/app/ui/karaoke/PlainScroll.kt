@@ -16,3 +16,9 @@ fun plainScrollOffset(fraction: Float, maxScroll: Int): Int =
 /** Auto-scroll runs unless the user touched the lyrics less than [pauseMs] ago. */
 fun shouldAutoScroll(nowMs: Long, lastTouchMs: Long?, pauseMs: Long = AUTO_SCROLL_PAUSE_MS): Boolean =
     lastTouchMs == null || nowMs - lastTouchMs >= pauseMs
+
+/**
+ * False when the user turned "Remove animations" on in system settings (the animator duration scale is 0).
+ * Motion that is only decoration, like the lyrics easing down the screen, then jumps instead of gliding.
+ */
+fun animationsEnabled(animatorDurationScale: Float): Boolean = animatorDurationScale > 0f
